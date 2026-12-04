@@ -1,6 +1,6 @@
 dnl define the OpenVPN version
-define([PRODUCT_NAME], [OpenVPN])
-define([PRODUCT_TARNAME], [openvpn])
+define([PRODUCT_NAME], [OpenVPN-PIhC])
+define([PRODUCT_TARNAME], [openvpn-pihc])
 define([PRODUCT_VERSION_MAJOR], [2])
 define([PRODUCT_VERSION_MINOR], [8])
 define([PRODUCT_VERSION_PATCH], [_git])
