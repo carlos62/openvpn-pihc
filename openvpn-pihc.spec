@@ -28,7 +28,7 @@ OpenVPN-PIhC is an open source VPN daemon with Protocol Independent Header Compr
 
 %prep
 %setup -c -T
-cp -a %{_sourcedir}/* .
+cp -a %{_sourcedir}/. .
 
 %build
 autoreconf -i -v -f
