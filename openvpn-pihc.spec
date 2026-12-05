@@ -20,7 +20,6 @@ BuildRequires:  pkgconfig(libcap-ng)
 BuildRequires:  pam-devel
 BuildRequires:  pkgconfig(libnl-3.0)
 BuildRequires:  pkgconfig(libnl-genl-3.0)
-
 BuildRequires:  python3-docutils
 
 %description
@@ -29,6 +28,7 @@ OpenVPN-PIhC is an open source VPN daemon with Protocol Independent Header Compr
 %prep
 %setup -c -T
 cp -a %{_sourcedir}/. .
+touch .gitignore .gitattributes .git-blame-ignore-revs .clang-format .mailmap .pre-commit-config.yaml tests/.gitignore
 
 %build
 autoreconf -i -v -f
@@ -39,6 +39,10 @@ autoreconf -i -v -f
 %make_install
 mv %{buildroot}%{_mandir}/man8/openvpn.8 %{buildroot}%{_mandir}/man8/openvpn-pihc.8
 mv %{buildroot}%{_mandir}/man5/openvpn-examples.5 %{buildroot}%{_mandir}/man5/openvpn-pihc-examples.5
+rm -rf %{buildroot}%{_includedir}
+rm -rf %{buildroot}%{_libdir}/openvpn
+rm -rf %{buildroot}%{_libexecdir}/openvpn-pihc
+rm -rf %{buildroot}%{_datadir}/doc/openvpn
 
 %files
 %{_sbindir}/openvpn-pihc
