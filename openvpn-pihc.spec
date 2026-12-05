@@ -4,7 +4,7 @@ Release:        0
 Summary:        OpenVPN with Protocol Independent Header Compression (PIhC)
 License:        GPL-2.0-only
 URL:            https://github.com
-Source0:        %{name}-%{version}.tar.xz
+Source0:        %{name}-%{version}.obscpio
 
 BuildRequires:  autoconf
 BuildRequires:  automake
@@ -18,12 +18,14 @@ BuildRequires:  pkgconfig(libcap-ng)
 BuildRequires:  pkgconfig(libnl-3.0)
 BuildRequires:  pkgconfig(libnl-genl-3.0)
 BuildRequires:  python3-docutils
+BuildRequires:  cpio
 
 %description
 OpenVPN-PIhC is an open source VPN daemon with Protocol Independent Header Compression (PIhC) in TCP userspace mode.
 
 %prep
-%autosetup
+%autosetup -n %{name}-%{version}
+
 
 %build
 autoreconf -i -v -f

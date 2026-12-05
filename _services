@@ -6,10 +6,5 @@
     <param name="versionformat">2.8.0+git%cd.%h</param>
     <param name="filename">openvpn-pihc</param>
   </service>
-  <service name="tar" mode="buildtime"/>
-  <service name="recompress" mode="buildtime">
-    <param name="file">*.tar</param>
-    <param name="compression">xz</param>
-  </service>
   <service name="set_version" mode="buildtime"/>
 </services>
