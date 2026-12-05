@@ -22,7 +22,7 @@
 
 /*
  * Generic compression support.  Currently we support
- * LZO 2 and LZ4.
+ * PIhC, LZO 2 and LZ4.
  */
 #ifndef OPENVPN_COMP_H
 #define OPENVPN_COMP_H
@@ -57,6 +57,7 @@
 #define COMP_ALG_LZO    2 /**< LZO algorithm */
 #define COMP_ALG_SNAPPY 3 /**< Snappy algorithm (no longer supported) */
 #define COMP_ALG_LZ4    4 /**< LZ4 algorithm */
+#define COMP_ALG_PIHC   5 /**< PIhC protocol-independent header compression */
 
 
 /* algorithm v2 */
@@ -161,6 +162,7 @@ struct compress_alg
 #include "comp-lz4.h"
 #endif
 
+#include "pihc.h"
 /*
  * Context for active compression session
  */
@@ -168,6 +170,8 @@ struct compress_context
 {
     unsigned int flags;
     struct compress_alg alg;
+    status_t pihc_tx;
+    status_t pihc_rx;
 
     /* statistics */
     counter_type pre_decompress;
@@ -178,6 +182,7 @@ struct compress_context
 
 extern const struct compress_alg comp_stub_alg;
 extern const struct compress_alg compv2_stub_alg;
+extern const struct compress_alg pihc_alg;
 
 struct compress_context *comp_init(const struct compress_options *opt);
 

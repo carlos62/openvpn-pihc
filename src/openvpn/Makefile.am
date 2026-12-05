@@ -56,6 +56,7 @@ openvpn_pihc_SOURCES = \
 	clinat.c clinat.h \
 	common.h \
 	comp.c comp.h compstub.c \
+	comp-pihc.c pihc.c pihc.h \
 	comp-lz4.c comp-lz4.h \
 	control_msg.c control_msg.h \
 	crypto.c crypto.h crypto_backend.h \

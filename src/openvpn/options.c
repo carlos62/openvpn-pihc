@@ -387,7 +387,7 @@ static const char usage_message[] =
     "--gremlin mask  : Special stress testing mode (for debugging only).\n"
 #endif
 #if defined(USE_COMP)
-    "--compress alg  : Use compression algorithm alg\n"
+    "--compress alg  : Use compression algorithm alg (default: pihc on TCP)\n"
     "--allow-compression: Specify whether compression should be allowed\n"
 #if defined(ENABLE_LZO)
     "--comp-lzo      : Use LZO compression -- may add up to 1 byte per\n"
@@ -811,7 +811,7 @@ init_options(struct options *o)
     o->mode = MODE_POINT_TO_POINT;
     o->dev = "tun";
     o->topology = TOP_UNDEF;
-    o->ce.proto = PROTO_UDP;
+    o->ce.proto = PROTO_TCP;
     o->ce.af = AF_UNSPEC;
     o->ce.bind_ipv6_only = false;
     o->ce.connect_retry_seconds = 1;
@@ -3170,10 +3170,35 @@ options_postprocess_mutate(struct options *o, struct env_set *es)
 
     /* this depends on o->windows_driver, which is set above */
     options_postprocess_mutate_invariant(o);
+    
+    if (o->comp.alg == COMP_ALG_UNDEF && proto_is_tcp(o->ce.proto))
+    {
+         o->comp.alg = COMP_ALG_PIHC;
+         o->comp.flags &= ~(COMP_F_SWAP | COMP_F_ALLOW_STUB_ONLY);
+    } 
+
 
     /* check that compression settings in the options are okay */
     check_compression_settings_valid(&o->comp, M_USAGE);
 
+    if (o->comp.alg == COMP_ALG_PIHC)
+    {
+        if (!proto_is_tcp(o->ce.proto))
+        {
+            msg(M_USAGE, "--compress pihc requires a TCP protocol (--proto tcp, tcp-client, or tcp-server)");
+        }
+        if (o->connection_list)
+        {
+            for (int i = 0; i < o->connection_list->len; ++i)
+            {
+                if (!proto_is_tcp(o->connection_list->array[i]->proto))
+                {
+                    msg(M_USAGE, "--compress pihc requires TCP for all <connection> entries");
+                }
+            }
+        }
+    }
+    
     /*
      * Save certain parms before modifying options during connect, especially
      * when using --pull
@@ -6789,6 +6814,11 @@ add_option(struct options *options, char *p[], bool is_inline, const char *file,
         else if (streq(alg, "lz4-v2"))
         {
             options->comp.alg = COMP_ALGV2_LZ4;
+        }
+        else if (streq(alg, "pihc"))
+        {
+            options->comp.alg = COMP_ALG_PIHC;
+            options->comp.flags &= ~(COMP_F_SWAP | COMP_F_ALLOW_STUB_ONLY); 
         }
         else
         {

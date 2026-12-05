@@ -64,6 +64,11 @@ comp_init(const struct compress_options *opt)
             alg = &lz4v2_alg;
             break;
 #endif
+
+        case COMP_ALG_PIHC:
+            alg = &pihc_alg;
+            break;
+
         default:
             return NULL;
     }
