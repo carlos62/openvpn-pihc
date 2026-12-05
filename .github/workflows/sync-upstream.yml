@@ -1,0 +1,41 @@
+name: Sync Upstream OpenVPN into pihc
+
+on:
+  schedule:
+    # Läuft jeden Tag um 04:00 Uhr UTC (05:00 Uhr MEZ)
+    - cron: '0 4 * * *'
+  workflow_dispatch: # Erlaubt jederzeit einen manuellen Start per Button auf GitHub
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configure Git identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@https://github.com"
+
+      - name: Add upstream OpenVPN remote and fetch
+        run: |
+          git remote add upstream https://github.com
+          git fetch upstream master
+
+      - name: Update local master branch to match upstream
+        run: |
+          git checkout -B master upstream/master
+          git push origin master
+
+      - name: Merge upstream master into pihc branch
+        run: |
+          git checkout pihc
+          git merge --no-edit master
+          git push origin pihc
+
