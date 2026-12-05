@@ -17,8 +17,10 @@ BuildRequires:  pkgconfig(libcrypto)
 BuildRequires:  pkgconfig(lzo2)
 BuildRequires:  pkgconfig(liblz4)
 BuildRequires:  pkgconfig(libcap-ng)
+BuildRequires:  pam-devel
 BuildRequires:  pkgconfig(libnl-3.0)
 BuildRequires:  pkgconfig(libnl-genl-3.0)
+
 BuildRequires:  python3-docutils
 
 %description
