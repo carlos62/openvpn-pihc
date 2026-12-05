@@ -4,7 +4,6 @@ Release:        0
 Summary:        OpenVPN with Protocol Independent Header Compression (PIhC)
 License:        GPL-2.0-only
 URL:            https://github.com/carlos62/openvpn-pihc
-Source0:        %{name}-%{version}.obscpio
 
 
 
@@ -43,6 +42,7 @@ rm -rf %{buildroot}%{_includedir}
 rm -rf %{buildroot}%{_libdir}/openvpn
 rm -rf %{buildroot}%{_libexecdir}/openvpn-pihc
 rm -rf %{buildroot}%{_datadir}/doc/openvpn
+rm -rf %{buildroot}%{_datadir}/doc/openvpn-pihc
 
 %files
 %{_sbindir}/openvpn-pihc
