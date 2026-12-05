@@ -1,9 +1,5 @@
-%define ovpn_major %(grep -oP 'define\\(\\[PRODUCT_VERSION_MAJOR\\],\\s*\\[\\K[^\\]]+' %{_sourcedir}/version.m4 2>/dev/null || echo 2)
-%define ovpn_minor %(grep -oP 'define\\(\\[PRODUCT_VERSION_MINOR\\],\\s*\\[\\K[^\\]]+' %{_sourcedir}/version.m4 2>/dev/null || echo 8)
-
-
 Name:           openvpn-pihc
-Version:        %{ovpn_major}.%{ovpn_minor}
+Version:        0.0.0
 Release:        0
 Summary:        OpenVPN with Protocol Independent Header Compression (PIhC)
 License:        GPL-2.0-only
