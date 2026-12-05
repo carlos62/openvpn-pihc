@@ -459,6 +459,9 @@ set(SOURCE_FILES
     src/openvpn/comp-lz4.h
     src/openvpn/comp.c
     src/openvpn/comp.h
+    src/openvpn/comp-pihc.c
+    src/openvpn/pihc.c
+    src/openvpn/pihc.h
     src/openvpn/compstub.c
     src/openvpn/console.c
     src/openvpn/console_builtin.c
