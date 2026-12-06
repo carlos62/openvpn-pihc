@@ -25,7 +25,7 @@ jobs:
 
       - name: Fetch upstream OpenVPN and update master
         run: |
-          git remote add upstream https://github.com
+          git remote add upstream https://github.com/OpenVPN/openvpn.git
           git fetch upstream master
           git push origin upstream/master:refs/heads/master --force
 
