@@ -3,7 +3,7 @@ Version:        0.0.0
 Release:        0
 Summary:        OpenVPN with Protocol Independent Header Compression++ (PIhC + UTFC + LIC)
 License:        GPL-2.0-only
-URL:            https://github.com
+URL:            https://github.com/carlos62/openvpn-pihc
 
 BuildRequires:  autoconf
 BuildRequires:  automake
