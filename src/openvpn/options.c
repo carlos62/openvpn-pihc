@@ -387,8 +387,10 @@ static const char usage_message[] =
     "--gremlin mask  : Special stress testing mode (for debugging only).\n"
 #endif
 #if defined(USE_COMP)
-    "--compress alg  : Use compression algorithm alg (default: pihc on TCP)\n"
-    "--allow-compression: Specify whether compression should be allowed\n"
+    "--compress [alg] : Enable packet compression (lzo, lz4, lz4-v2, stub, stub-v2,\n"
+    "                  pihc, pihc++). Default on TCP is 'pihc++' (3-stage AiOC:\n"
+    "                  PIhC + UTFC + LIC via libAiOC) with automatic fallback to\n"
+    "                  'pihc' or uncompressed when connecting to standard OpenVPN.\n"    
 #if defined(ENABLE_LZO)
     "--comp-lzo      : Use LZO compression -- may add up to 1 byte per\n"
     "                  packet for incompressible data.\n"
