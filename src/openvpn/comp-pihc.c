@@ -159,36 +159,33 @@ pihcpp_decompress(struct buffer *buf, struct buffer work,
     *buf = work;
 }
 
+
 void
 pihc_print_status_stats(const struct compress_context *compctx, struct status_output *so)
 {
-    if (!compctx || !so)
-    {
-        return;
-    }
-
     if (compctx->alg.compress == pihcpp_alg.compress)
     {
         const AiOC_status_t *tx = &compctx->state.aioc.tx;
         const AiOC_status_t *rx = &compctx->state.aioc.rx;
 
-        status_printf(so, "AIOC TX PIhC saved bytes," counter_format, (counter_type)(-tx->PIhC_Performance));
-        status_printf(so, "AIOC TX UTFC saved bytes," counter_format, (counter_type)(-tx->UtfC_Performance));
-        status_printf(so, "AIOC TX LIC saved bytes," counter_format, (counter_type)(-tx->LIC_Performance));
-        status_printf(so, "AIOC TX PIhC packets," counter_format, (counter_type)tx->Anzahl_PIhC_Compressed_Packets);
-        status_printf(so, "AIOC TX UTFC packets," counter_format, (counter_type)tx->Anzahl_UtfC_Compressed_Packets);
-        status_printf(so, "AIOC TX LIC packets," counter_format, (counter_type)tx->Anzahl_LIC_Compressed_Packets);
-        status_printf(so, "AIOC TX bypass packets," counter_format, (counter_type)tx->Anzahl_Bypass_Packets);
+        status_printf(so, "AIOC TX PIhC saved bytes,%" PRId64, tx->PIhC_Performance);
+        status_printf(so, "AIOC TX UTFC saved bytes,%" PRId64, tx->UtfC_Performance);
+        status_printf(so, "AIOC TX LIC saved bytes,%" PRId64, tx->LIC_Performance);
+        status_printf(so, "AIOC TX PIhC packets,%" PRId64, tx->Anzahl_PIhC_Compressed_Packets);
+        status_printf(so, "AIOC TX UTFC packets,%" PRId64, tx->Anzahl_UtfC_Compressed_Packets);
+        status_printf(so, "AIOC TX LIC packets,%" PRId64, tx->Anzahl_LIC_Compressed_Packets);
+        status_printf(so, "AIOC TX bypassed packets,%" PRId64, tx->Anzahl_Bypass_Packets);
 
-        status_printf(so, "AIOC RX PIhC saved bytes," counter_format, (counter_type)(-rx->PIhC_Performance));
-        status_printf(so, "AIOC RX UTFC saved bytes," counter_format, (counter_type)(-rx->UtfC_Performance));
-        status_printf(so, "AIOC RX LIC saved bytes," counter_format, (counter_type)(-rx->LIC_Performance));
-        status_printf(so, "AIOC RX PIhC packets," counter_format, (counter_type)rx->Anzahl_PIhC_Compressed_Packets);
-        status_printf(so, "AIOC RX UTFC packets," counter_format, (counter_type)rx->Anzahl_UtfC_Compressed_Packets);
-        status_printf(so, "AIOC RX LIC packets," counter_format, (counter_type)rx->Anzahl_LIC_Compressed_Packets);
-        status_printf(so, "AIOC RX bypass packets," counter_format, (counter_type)rx->Anzahl_Bypass_Packets);
+        status_printf(so, "AIOC RX PIhC saved bytes,%" PRId64, rx->PIhC_Performance);
+        status_printf(so, "AIOC RX UTFC saved bytes,%" PRId64, rx->UtfC_Performance);
+        status_printf(so, "AIOC RX LIC saved bytes,%" PRId64, rx->LIC_Performance);
+        status_printf(so, "AIOC RX PIhC packets,%" PRId64, rx->Anzahl_PIhC_Compressed_Packets);
+        status_printf(so, "AIOC RX UTFC packets,%" PRId64, rx->Anzahl_UtfC_Compressed_Packets);
+        status_printf(so, "AIOC RX LIC packets,%" PRId64, rx->Anzahl_LIC_Compressed_Packets);
+        status_printf(so, "AIOC RX bypassed packets,%" PRId64, rx->Anzahl_Bypass_Packets);
     }
 }
+
 
 
 const struct compress_alg pihcpp_alg = {
