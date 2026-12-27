@@ -49,6 +49,8 @@
 #define COMP_F_ALLOW_ASYM           (1u << 6)
 /** Do not allow compression framing (breaks DCO) */
 #define COMP_F_ALLOW_NOCOMP_ONLY    (1u << 7)
+/** PIhC/PIhC++ was selected automatically as TCP default */
+#define COMP_F_AUTO_DEFAULT         (1u << 8)
 
 /* algorithms */
 #define COMP_ALG_UNDEF  0
@@ -58,6 +60,7 @@
 #define COMP_ALG_SNAPPY 3 /**< Snappy algorithm (no longer supported) */
 #define COMP_ALG_LZ4    4 /**< LZ4 algorithm */
 #define COMP_ALG_PIHC   5 /**< PIhC protocol-independent header compression */
+#define COMP_ALG_PIHCPP 6 /**< PIhC++ (AiOC 3-stage compression: PIhC + UTFC + LIC) */
 
 
 /* algorithm v2 */
@@ -162,7 +165,7 @@ struct compress_alg
 #include "comp-lz4.h"
 #endif
 
-#include "pihc.h"
+#include <aioc/aioc.h>
 /*
  * Context for active compression session
  */
@@ -170,8 +173,19 @@ struct compress_context
 {
     unsigned int flags;
     struct compress_alg alg;
-    status_t pihc_tx;
-    status_t pihc_rx;
+    union
+    {
+        struct
+        {
+            PIhC_status_t tx;
+            PIhC_status_t rx;
+        } pihc;
+        struct
+        {
+            AiOC_status_t tx;
+            AiOC_status_t rx;
+        } aioc;
+    } state;
 
     /* statistics */
     counter_type pre_decompress;
@@ -183,6 +197,7 @@ struct compress_context
 extern const struct compress_alg comp_stub_alg;
 extern const struct compress_alg compv2_stub_alg;
 extern const struct compress_alg pihc_alg;
+extern const struct compress_alg pihcpp_alg;
 
 struct compress_context *comp_init(const struct compress_options *opt);
 

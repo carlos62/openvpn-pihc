@@ -42,9 +42,9 @@ if WIN32
 AM_CFLAGS += -municode -UUNICODE
 endif
 
-sbin_PROGRAMS = openvpn-pihc
+sbin_PROGRAMS = openvpn-pihc++
 
-openvpn_pihc_SOURCES = \
+openvpn_pihc___SOURCES = \
 	acc.c acc.h \
 	argv.c argv.h \
 	auth_token.c auth_token.h \
@@ -56,7 +56,7 @@ openvpn_pihc_SOURCES = \
 	clinat.c clinat.h \
 	common.h \
 	comp.c comp.h compstub.c \
-	comp-pihc.c pihc.c pihc.h \
+	comp-pihc.c \
 	comp-lz4.c comp-lz4.h \
 	control_msg.c control_msg.h \
 	crypto.c crypto.h crypto_backend.h \
@@ -165,13 +165,14 @@ openvpn_pihc_SOURCES = \
 	win32.h win32.c \
 	win32-util.h win32-util.c \
 	cryptoapi.h cryptoapi.c
-openvpn_pihc_LDADD = \
+openvpn_pihc___LDADD = \
 	$(top_builddir)/src/compat/libcompat.la \
 	$(SOCKETS_LIBS) \
 	$(OPTIONAL_LIBCAPNG_LIBS) \
 	$(OPTIONAL_LIBNL_GENL_LIBS) \
 	$(OPTIONAL_LZO_LIBS) \
 	$(OPTIONAL_LZ4_LIBS) \
+	-lAiOC \
 	$(OPTIONAL_PKCS11_HELPER_LIBS) \
 	$(OPTIONAL_CRYPTO_LIBS) \
 	$(OPTIONAL_SELINUX_LIBS) \
@@ -179,6 +180,6 @@ openvpn_pihc_LDADD = \
 	$(OPTIONAL_DL_LIBS) \
 	$(OPTIONAL_INOTIFY_LIBS)
 if WIN32
-openvpn_pihc_SOURCES += openvpn_win32_resources.rc wfp_block.c wfp_block.h
-openvpn_pihc_LDADD += -lgdi32 -lws2_32 -lwininet -lcrypt32 -liphlpapi -lwinmm -lfwpuclnt -lrpcrt4 -lncrypt -lsetupapi -lbcrypt
+openvpn_pihc___SOURCES += openvpn_win32_resources.rc wfp_block.c wfp_block.h
+openvpn_pihc___LDADD += -lgdi32 -lws2_32 -lwininet -lcrypt32 -liphlpapi -lwinmm -lfwpuclnt -lrpcrt4 -lncrypt -lsetupapi -lbcrypt
 endif

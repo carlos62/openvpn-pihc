@@ -69,6 +69,11 @@ comp_init(const struct compress_options *opt)
             alg = &pihc_alg;
             break;
 
+        case COMP_ALG_PIHCPP:
+            alg = &pihcpp_alg;
+            break;
+
+         
         default:
             return NULL;
     }
@@ -154,6 +159,12 @@ comp_generate_peer_info_string(const struct compress_options *opt, struct buffer
     }
     buf_printf(out, "IV_COMP_STUB=1\n");
     buf_printf(out, "IV_COMP_STUBv2=1\n");
+    
+    if (!(opt->flags & COMP_F_ALLOW_STUB_ONLY))
+    {
+        buf_printf(out, "IV_PIHC=1\n");
+        buf_printf(out, "IV_PIHCPP=1\n");
+    }
 }
 #endif /* USE_COMP */
 

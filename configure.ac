@@ -1,4 +1,4 @@
-dnl  OpenVPN -- An application to securely tunnel IP networks
+·dnl  OpenVPN -- An application to securely tunnel IP networks
 dnl             over a single UDP port, with support for SSL/TLS-based
 dnl             session authentication and key exchange,
 dnl             packet encryption, packet authentication, and
@@ -68,6 +68,15 @@ AC_ARG_ENABLE(
 	[AS_HELP_STRING([--disable-lz4], [disable LZ4 compression support @<:@default=yes@:>@])],
 	[enable_lz4="$enableval"],
 	[enable_lz4="yes"]
+)
+
+AC_CHECK_HEADER(
+    [aioc/aioc.h], 
+    [], [AC_MSG_ERROR([aioc/aioc.h not found. Install libAiOC-devel!])]
+)
+
+AC_CHECK_LIB(
+    [AiOC], [AiOC_Compress], [], [AC_MSG_ERROR([libAiOC not found. Install libAiOC0!])]
 )
 
 AC_ARG_ENABLE(

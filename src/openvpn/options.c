@@ -3171,31 +3171,30 @@ options_postprocess_mutate(struct options *o, struct env_set *es)
     /* this depends on o->windows_driver, which is set above */
     options_postprocess_mutate_invariant(o);
     
-    if (o->comp.alg == COMP_ALG_UNDEF && proto_is_tcp(o->ce.proto))
-    {
-         o->comp.alg = COMP_ALG_PIHC;
+     if (o->comp.alg == COMP_ALG_UNDEF && proto_is_tcp(o->ce.proto))
+     {
+         o->comp.alg = COMP_ALG_PIHCPP;
          o->comp.flags &= ~(COMP_F_SWAP | COMP_F_ALLOW_STUB_ONLY);
-    } 
+         o->comp.flags |= COMP_F_AUTO_DEFAULT;
+     }
 
+     check_compression_settings_valid(&o->comp, M_USAGE);
 
-    /* check that compression settings in the options are okay */
-    check_compression_settings_valid(&o->comp, M_USAGE);
-
-    if (o->comp.alg == COMP_ALG_PIHC)
-    {
-        if (!proto_is_tcp(o->ce.proto))
-        {
-            msg(M_USAGE, "--compress pihc requires a TCP protocol (--proto tcp, tcp-client, or tcp-server)");
-        }
-        if (o->connection_list)
-        {
-            for (int i = 0; i < o->connection_list->len; ++i)
-            {
-                if (!proto_is_tcp(o->connection_list->array[i]->proto))
-                {
-                    msg(M_USAGE, "--compress pihc requires TCP for all <connection> entries");
-                }
-            }
+     if (o->comp.alg == COMP_ALG_PIHC || o->comp.alg == COMP_ALG_PIHCPP)
+     {
+         if (!proto_is_tcp(o->ce.proto))
+         {
+             msg(M_USAGE, "--compress pihc/pihc++ requires a TCP protocol (--proto tcp, tcp-client, or tcp-server)");
+         }
+         if (o->connection_list)
+         {
+             for (int i = 0; i < o->connection_list->len; ++i)
+             {
+                  if (!proto_is_tcp(o->connection_list->array[i]->proto))
+                  {
+                      msg(M_USAGE, "--compress pihc/pihc++ requires TCP for all <connection> entries");
+                  }
+             }
         }
     }
     
@@ -6818,7 +6817,12 @@ add_option(struct options *options, char *p[], bool is_inline, const char *file,
         else if (streq(alg, "pihc"))
         {
             options->comp.alg = COMP_ALG_PIHC;
-            options->comp.flags &= ~(COMP_F_SWAP | COMP_F_ALLOW_STUB_ONLY); 
+            options->comp.flags &= ~(COMP_F_SWAP | COMP_F_ALLOW_STUB_ONLY | COMP_F_AUTO_DEFAULT);
+        }
+        else if (streq(alg, "pihc++"))
+        {
+            options->comp.alg = COMP_ALG_PIHCPP;
+            options->comp.flags &= ~(COMP_F_SWAP | COMP_F_ALLOW_STUB_ONLY | COMP_F_AUTO_DEFAULT);
         }
         else
         {

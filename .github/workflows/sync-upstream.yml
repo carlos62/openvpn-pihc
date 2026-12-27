@@ -1,4 +1,4 @@
-name: Sync Upstream OpenVPN into pihc
+name: Sync Upstream OpenVPN into pihc++
 
 on:
   schedule:
@@ -16,21 +16,18 @@ jobs:
         uses: actions/checkout@v5
         with:
           fetch-depth: 0
-          ref: pihc
+          ref: pihc++
 
       - name: Configure Git identity
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@https://github.com"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-      - name: Fetch upstream OpenVPN and update master
+      - name: Fetch upstream OpenVPN and merge into pihc++
         run: |
           git remote add upstream https://github.com/OpenVPN/openvpn.git
           git fetch upstream master
-          git push origin upstream/master:refs/heads/master --force
-
-      - name: Merge upstream master into pihc
-        run: |
-          git checkout pihc
           git merge --no-edit upstream/master
-          git push origin pihc
+          git push origin pihc++
+
+      
