@@ -174,7 +174,6 @@ struct compress_context
 {
     unsigned int flags;
     struct compress_alg alg;
-    uint8_t out_buf[2048]; /**< Exklusiver Output-Buffer pro Instanz (Multi-Client-sicher) */
     union {
         struct {
             PIhC_status_t tx;
