@@ -586,28 +586,40 @@ incoming_push_message(struct context *c, const struct buffer *buffer)
         if (status == PUSH_MSG_REPLY || status == PUSH_MSG_UPDATE)
         {
             
+            if (!options_postprocess_pull(&c->options, c->c2.es))
+            {
+                goto error;
+            }
+            
+            
 #ifdef USE_COMP
             if (status == PUSH_MSG_REPLY
                 && !(c->options.push_option_types_found & OPT_P_COMP)
                 && (c->options.comp.alg == COMP_ALG_PIHCPP || c->options.comp.alg == COMP_ALG_PIHC))
             {
-                c->options.comp.alg = COMP_ALGV2_UNCOMPRESSED;
+                const char *spi = c->c2.tls_multi ? c->c2.tls_multi->peer_info : NULL;
+                if (spi && strstr(spi, "IV_PIHCPP=1"))
+                {
+                    c->options.comp.alg = COMP_ALG_PIHCPP;
+                }
+                else if (spi && strstr(spi, "IV_PIHC=1"))
+                {
+                    c->options.comp.alg = COMP_ALG_PIHC;
+                }
+                else
+                {
+                    c->options.comp.alg = COMP_ALGV2_UNCOMPRESSED;
+                    msg(M_INFO, "Server did not push PIhC/PIhC++, disabling compression for compatibility");
+                }
+
                 if (c->c2.comp_context)
                 {
                     comp_uninit(c->c2.comp_context);
                     c->c2.comp_context = comp_init(&c->options.comp);
                 }
-
-                msg(M_INFO, "Server did not push PIhC/PIhC++, disabling compression for compatibility");
             }
 #endif
 
-            
-            
-            if (!options_postprocess_pull(&c->options, c->c2.es))
-            {
-                goto error;
-            }
             if (status == PUSH_MSG_REPLY)
             {
                 if (!do_up(c, true, c->options.push_option_types_found))
@@ -762,34 +774,33 @@ prepare_push_reply(struct context *c, struct gc_arena *gc, struct push_list *pus
     }
 
 #ifdef USE_COMP
-    if (o->comp.alg == COMP_ALG_PIHCPP || o->comp.alg == COMP_ALG_PIHC)
-    {
-        const char *pi = c->c2.tls_multi->peer_info;
-        if (pi && strstr(pi, "IV_PIHCPP=1") && o->comp.alg == COMP_ALG_PIHCPP)
-        {
-            push_option_fmt(gc, push_list, M_USAGE, "compress pihc++");
-        }
-        else if (pi && (strstr(pi, "IV_PIHC=1") || strstr(pi, "IV_PIHCPP=1")))
-        {
-            o->comp.alg = COMP_ALG_PIHC;
-            push_option_fmt(gc, push_list, M_USAGE, "compress pihc");
-        }
-        else
-        {
-            o->comp.alg = COMP_ALGV2_UNCOMPRESSED;
-            msg(D_PUSH, "Peer does not support PIhC/PIhC++, falling back to uncompressed");
-        }
-        
-        /* Server-comp_context zwingend auf den ausgehandelten Algorithmus aktualisieren */
-        if (c->c2.comp_context)
-        {
-            comp_uninit(c->c2.comp_context);
-            c->c2.comp_context = comp_init(&o->comp);
-        }
-    }
+            if (o->comp.alg == COMP_ALG_PIHCPP || o->comp.alg == COMP_ALG_PIHC)
+            {
+                int prev_alg = o->comp.alg;
+                const char *pi = c->c2.tls_multi->peer_info;
+                if (pi && strstr(pi, "IV_PIHCPP=1") && o->comp.alg == COMP_ALG_PIHCPP)
+                {
+                    push_option_fmt(gc, push_list, M_USAGE, "compress pihc++");
+                }
+                else if (pi && (strstr(pi, "IV_PIHC=1") || strstr(pi, "IV_PIHCPP=1")))
+                {
+                    o->comp.alg = COMP_ALG_PIHC;
+                    push_option_fmt(gc, push_list, M_USAGE, "compress pihc");
+                }
+                else
+                {
+                    o->comp.alg = COMP_ALGV2_UNCOMPRESSED;
+                    msg(D_PUSH, "Peer does not support PIhC/PIhC++, falling back to uncompressed");
+                }
+
+                if (c->c2.comp_context && o->comp.alg != prev_alg)
+                {
+                    comp_uninit(c->c2.comp_context);
+                    c->c2.comp_context = comp_init(&o->comp);
+                }
+            }
 #endif
-    
-    
+     
     
     struct buffer proto_flags = alloc_buf_gc(128, gc);
 

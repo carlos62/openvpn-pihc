@@ -3176,7 +3176,7 @@ options_postprocess_mutate(struct options *o, struct env_set *es)
      if (o->comp.alg == COMP_ALG_UNDEF && proto_is_tcp(o->ce.proto))
      {
          o->comp.alg = COMP_ALG_PIHCPP;
-         o->comp.flags &= ~(COMP_F_SWAP | COMP_F_ALLOW_STUB_ONLY);
+         o->comp.flags &= ~(COMP_F_SWAP | COMP_F_ALLOW_STUB_ONLY | COMP_F_ALLOW_NOCOMP_ONLY);
          o->comp.flags |= COMP_F_AUTO_DEFAULT;
      }
 
@@ -6819,12 +6819,12 @@ add_option(struct options *options, char *p[], bool is_inline, const char *file,
         else if (streq(alg, "pihc"))
         {
             options->comp.alg = COMP_ALG_PIHC;
-            options->comp.flags &= ~(COMP_F_SWAP | COMP_F_ALLOW_STUB_ONLY | COMP_F_AUTO_DEFAULT);
+            options->comp.flags &= ~(COMP_F_SWAP | COMP_F_ALLOW_STUB_ONLY | COMP_F_ALLOW_NOCOMP_ONLY | COMP_F_AUTO_DEFAULT);
         }
         else if (streq(alg, "pihc++"))
         {
             options->comp.alg = COMP_ALG_PIHCPP;
-            options->comp.flags &= ~(COMP_F_SWAP | COMP_F_ALLOW_STUB_ONLY | COMP_F_AUTO_DEFAULT);
+            options->comp.flags &= ~(COMP_F_SWAP | COMP_F_ALLOW_STUB_ONLY | COMP_F_ALLOW_NOCOMP_ONLY | COMP_F_AUTO_DEFAULT);
         }
         else
         {
