@@ -592,6 +592,12 @@ incoming_push_message(struct context *c, const struct buffer *buffer)
                 && (c->options.comp.alg == COMP_ALG_PIHCPP || c->options.comp.alg == COMP_ALG_PIHC))
             {
                 c->options.comp.alg = COMP_ALGV2_UNCOMPRESSED;
+                if (c->c2.comp_context)
+                {
+                    comp_uninit(c->c2.comp_context);
+                    c->c2.comp_context = comp_init(&c->options.comp);
+                }
+
                 msg(M_INFO, "Server did not push PIhC/PIhC++, disabling compression for compatibility");
             }
 #endif
@@ -772,6 +778,13 @@ prepare_push_reply(struct context *c, struct gc_arena *gc, struct push_list *pus
         {
             o->comp.alg = COMP_ALGV2_UNCOMPRESSED;
             msg(D_PUSH, "Peer does not support PIhC/PIhC++, falling back to uncompressed");
+        }
+        
+        /* Server-comp_context zwingend auf den ausgehandelten Algorithmus aktualisieren */
+        if (c->c2.comp_context)
+        {
+            comp_uninit(c->c2.comp_context);
+            c->c2.comp_context = comp_init(&o->comp);
         }
     }
 #endif

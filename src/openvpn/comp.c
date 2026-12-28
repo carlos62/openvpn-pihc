@@ -121,14 +121,18 @@ comp_uninit(struct compress_context *compctx)
 void
 comp_print_stats(const struct compress_context *compctx, struct status_output *so)
 {
-    if (compctx)
+    if (compctx && so)
     {
         status_printf(so, "pre-compress bytes," counter_format, compctx->pre_compress);
         status_printf(so, "post-compress bytes," counter_format, compctx->post_compress);
         status_printf(so, "pre-decompress bytes," counter_format, compctx->pre_decompress);
         status_printf(so, "post-decompress bytes," counter_format, compctx->post_decompress);
         
-        pihc_print_status_stats(compctx, so);
+        
+        if (compctx->alg.print_stats)
+        {
+             compctx->alg.print_stats(compctx, so);
+        }
     }
 }
 

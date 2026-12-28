@@ -152,6 +152,7 @@ struct compress_alg
 
     void (*decompress)(struct buffer *buf, struct buffer work, struct compress_context *compctx,
                        const struct frame *frame);
+    void (*print_stats)(const struct compress_context *compctx, struct status_output *so);    
 };
 
 /*
@@ -173,26 +174,26 @@ struct compress_context
 {
     unsigned int flags;
     struct compress_alg alg;
-    union
-    {
-        struct
-        {
+    uint8_t out_buf[2048]; /**< Exklusiver Output-Buffer pro Instanz (Multi-Client-sicher) */
+    union {
+        struct {
             PIhC_status_t tx;
             PIhC_status_t rx;
         } pihc;
-        struct
-        {
+        struct {
             AiOC_status_t tx;
             AiOC_status_t rx;
         } aioc;
     } state;
+    
+    /* general statistics */
 
-    /* statistics */
     counter_type pre_decompress;
     counter_type post_decompress;
     counter_type pre_compress;
     counter_type post_compress;
 };
+
 
 extern const struct compress_alg comp_stub_alg;
 extern const struct compress_alg compv2_stub_alg;
@@ -205,7 +206,6 @@ void comp_uninit(struct compress_context *compctx);
 
 void comp_print_stats(const struct compress_context *compctx, struct status_output *so);
 
-void pihc_print_status_stats(const struct compress_context *compctx, struct status_output *so);
 
 
 

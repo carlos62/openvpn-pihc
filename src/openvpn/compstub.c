@@ -154,8 +154,8 @@ stubv2_decompress(struct buffer *buf, struct buffer work, struct compress_contex
 }
 
 const struct compress_alg compv2_stub_alg = { "stubv2", stub_compress_init, stub_compress_uninit,
-                                              compv2_stub_compress, stubv2_decompress };
+                                              compv2_stub_compress, stubv2_decompress, NULL };
 
 const struct compress_alg comp_stub_alg = { "stub", stub_compress_init, stub_compress_uninit,
-                                            comp_stub_compress, stub_decompress };
+                                            comp_stub_compress, stub_decompress, NULL };
 #endif /* USE_STUB */

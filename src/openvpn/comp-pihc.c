@@ -6,11 +6,14 @@
 
 #ifdef USE_COMP
 
+#include <inttypes.h>
+#include <aioc/aioc.h>
 #include "comp.h"
 #include "error.h"
-#include <aioc/aioc.h>
+#include "status.h"
 
-/* --- 1. PIhC (Header-Only Kompression aus libAiOC.so) --- */
+/* --- 1. PIhC (Header-Only Compression) --- */
+
 static void
 pihc_compress_init(struct compress_context *compctx)
 {
@@ -29,6 +32,7 @@ static void
 pihc_compress(struct buffer *buf, struct buffer work,
               struct compress_context *compctx, const struct frame *frame)
 {
+    (void)work;
     (void)frame;
     int orig_len = BLEN(buf);
     if (orig_len <= 0)
@@ -37,8 +41,8 @@ pihc_compress(struct buffer *buf, struct buffer work,
     }
 
     int out_len = PIhC_Compress(&compctx->state.pihc.tx, BPTR(buf), orig_len,
-                                BPTR(&work), BCAP(&work));
-    if (out_len <= 0)
+                                compctx->out_buf, sizeof(compctx->out_buf));
+    if (out_len <= 0 || out_len > (int)sizeof(compctx->out_buf))
     {
         msg(D_COMP_ERRORS, "PIhC compression error (%d)", out_len);
         buf->len = 0;
@@ -47,16 +51,20 @@ pihc_compress(struct buffer *buf, struct buffer work,
 
     PIhC_StatusUpdate(&compctx->state.pihc.tx, (uint8_p)BPTR(buf), orig_len);
 
-    work.len = out_len;
+    buf->data = compctx->out_buf;
+    buf->offset = 0;
+    buf->len = out_len;
+    buf->capacity = sizeof(compctx->out_buf);
+
     compctx->pre_compress += (counter_type)orig_len;
     compctx->post_compress += (counter_type)out_len;
-    *buf = work;
 }
 
 static void
 pihc_decompress(struct buffer *buf, struct buffer work,
                 struct compress_context *compctx, const struct frame *frame)
 {
+    (void)work;
     (void)frame;
     int comp_len = BLEN(buf);
     if (comp_len <= 0)
@@ -65,31 +73,28 @@ pihc_decompress(struct buffer *buf, struct buffer work,
     }
 
     int orig_len = PIhC_Decompress(&compctx->state.pihc.rx, BPTR(buf), comp_len,
-                                   BPTR(&work), BCAP(&work));
-    if (orig_len <= 0)
+                                   compctx->out_buf, sizeof(compctx->out_buf));
+    if (orig_len <= 0 || orig_len > (int)sizeof(compctx->out_buf))
     {
         msg(D_COMP_ERRORS, "PIhC decompression error (%d)", orig_len);
         buf->len = 0;
         return;
     }
 
-    PIhC_StatusUpdate(&compctx->state.pihc.rx, (uint8_p)BPTR(&work), orig_len);
+    PIhC_StatusUpdate(&compctx->state.pihc.rx, compctx->out_buf, orig_len);
 
-    work.len = orig_len;
+    buf->data = compctx->out_buf;
+    buf->offset = 0;
+    buf->len = orig_len;
+    buf->capacity = sizeof(compctx->out_buf);
+
     compctx->pre_decompress += (counter_type)comp_len;
     compctx->post_decompress += (counter_type)orig_len;
-    *buf = work;
 }
 
-const struct compress_alg pihc_alg = {
-    "pihc",
-    pihc_compress_init,
-    pihc_compress_uninit,
-    pihc_compress,
-    pihc_decompress
-};
 
-/* --- 2. PIhC++ (3-Stufen AiOC: PIhC + UTFC + LIC aus libAiOC.so) --- */
+/* --- 2. PIhC++ (Full 3-Stage AiOC: PIhC + UTFC + LIC) --- */
+
 static void
 pihcpp_compress_init(struct compress_context *compctx)
 {
@@ -108,6 +113,7 @@ static void
 pihcpp_compress(struct buffer *buf, struct buffer work,
                 struct compress_context *compctx, const struct frame *frame)
 {
+    (void)work;
     (void)frame;
     int orig_len = BLEN(buf);
     if (orig_len <= 0)
@@ -116,8 +122,8 @@ pihcpp_compress(struct buffer *buf, struct buffer work,
     }
 
     int out_len = AiOC_Compress(&compctx->state.aioc.tx, BPTR(buf), orig_len,
-                                BPTR(&work), BCAP(&work));
-    if (out_len <= 0)
+                                compctx->out_buf, sizeof(compctx->out_buf));
+    if (out_len <= 0 || out_len > (int)sizeof(compctx->out_buf))
     {
         msg(D_COMP_ERRORS, "PIhC++ (AiOC) compression error (%d)", out_len);
         buf->len = 0;
@@ -126,16 +132,20 @@ pihcpp_compress(struct buffer *buf, struct buffer work,
 
     AiOC_StatusUpdate(&compctx->state.aioc.tx, (uint8_p)BPTR(buf), orig_len);
 
-    work.len = out_len;
+    buf->data = compctx->out_buf;
+    buf->offset = 0;
+    buf->len = out_len;
+    buf->capacity = sizeof(compctx->out_buf);
+
     compctx->pre_compress += (counter_type)orig_len;
     compctx->post_compress += (counter_type)out_len;
-    *buf = work;
 }
 
 static void
 pihcpp_decompress(struct buffer *buf, struct buffer work,
                   struct compress_context *compctx, const struct frame *frame)
 {
+    (void)work;
     (void)frame;
     int comp_len = BLEN(buf);
     if (comp_len <= 0)
@@ -145,20 +155,25 @@ pihcpp_decompress(struct buffer *buf, struct buffer work,
 
     int orig_len = AiOC_Decompress_and_Status_Update(&compctx->state.aioc.rx,
                                                      BPTR(buf), comp_len,
-                                                     BPTR(&work), BCAP(&work));
-    if (orig_len <= 0)
+                                                     compctx->out_buf, sizeof(compctx->out_buf));
+    if (orig_len <= 0 || orig_len > (int)sizeof(compctx->out_buf))
     {
         msg(D_COMP_ERRORS, "PIhC++ (AiOC) decompression error (%d)", orig_len);
         buf->len = 0;
         return;
     }
 
-    work.len = orig_len;
+    buf->data = compctx->out_buf;
+    buf->offset = 0;
+    buf->len = orig_len;
+    buf->capacity = sizeof(compctx->out_buf);
+
     compctx->pre_decompress += (counter_type)comp_len;
     compctx->post_decompress += (counter_type)orig_len;
-    *buf = work;
 }
 
+
+/* --- 3. Per-Stage Status Report Output --- */
 
 void
 pihc_print_status_stats(const struct compress_context *compctx, struct status_output *so)
@@ -186,15 +201,24 @@ pihc_print_status_stats(const struct compress_context *compctx, struct status_ou
     }
 }
 
-
+const struct compress_alg pihc_alg = {
+    "pihc",
+    pihc_compress_init,
+    pihc_compress_uninit,
+    pihc_compress,
+    pihc_decompress,
+    pihc_print_status_stats
+};
 
 const struct compress_alg pihcpp_alg = {
     "pihc++",
     pihcpp_compress_init,
     pihcpp_compress_uninit,
     pihcpp_compress,
-    pihcpp_decompress
+    pihcpp_decompress,
+    pihc_print_status_stats
 };
 
-#endif /* USE_COMP */
 
+
+#endif /* USE_COMP */

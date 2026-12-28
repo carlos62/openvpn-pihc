@@ -174,8 +174,8 @@ lz4v2_decompress(struct buffer *buf, struct buffer work, struct compress_context
 #endif
 
 const struct compress_alg lz4_alg = { "lz4", lz4_compress_init, lz4_compress_uninit,
-                                      comp_stub_compress, lz4_decompress };
+                                      comp_stub_compress, lz4_decompress, NULL };
 
 const struct compress_alg lz4v2_alg = { "lz4v2", lz4v2_compress_init, lz4_compress_uninit,
-                                        compv2_stub_compress, lz4v2_decompress };
+                                        compv2_stub_compress, lz4v2_decompress, NULL };
 #endif /* ENABLE_LZ4 */

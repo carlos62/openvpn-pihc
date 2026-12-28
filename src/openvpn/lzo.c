@@ -116,5 +116,5 @@ lzo_decompress(struct buffer *buf, struct buffer work, struct compress_context *
 #endif
 
 const struct compress_alg lzo_alg = { "lzo", lzo_compress_init, lzo_compress_uninit,
-                                      comp_stub_compress, lzo_decompress };
+                                      comp_stub_compress, lzo_decompress, NULL };
 #endif /* ENABLE_LZO */
